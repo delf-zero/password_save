@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>欢迎使用密码管理器</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="login-container">
+    <div class="setup-box">
+      <h2>欢迎使用密码管理器</h2>
+      <p class="setup-step" style="margin-bottom:16px;">步骤 1/2：设置主密码</p>
+      <div class="form-group">
+        <label>主密码</label>
+        <div class="password-input-wrap">
+          <input type="password" id="setup-password" placeholder="至少 8 位">
+          <button type="button" id="toggle-setup-pwd" class="password-toggle-btn" title="显示/隐藏">显示</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>确认密码</label>
+        <input type="password" id="setup-password-confirm" placeholder="再次输入">
+      </div>
+      <p class="password-requirements" style="font-size:12px;color:#666;margin-bottom:16px;">至少 8 位，建议包含大小写字母、数字、特殊字符</p>
+      <div class="form-group">
+        <label><input type="radio" name="key-mode" value="master" checked> 使用主密码作为加密密钥</label><br>
+        <label><input type="radio" name="key-mode" value="separate"> 单独设置加密密钥（高级）</label>
+      </div>
+      <div class="error-message" id="setup-error"></div>
+      <button id="setup-submit" class="primary-btn">完成设置</button>
+    </div>
+  </div>
+  <script src="/js/auth.js"></script>
+  <script>
+    document.getElementById('toggle-setup-pwd').onclick = function() {
+      const el = document.getElementById('setup-password');
+      el.type = el.type === 'password' ? 'text' : 'password';
+      this.textContent = el.type === 'password' ? '显示' : '隐藏';
+    };
+    document.getElementById('setup-submit').onclick = async function() {
+      const pwd = document.getElementById('setup-password').value;
+      const confirm = document.getElementById('setup-password-confirm').value;
+      const errEl = document.getElementById('setup-error');
+      errEl.textContent = '';
+      if (pwd.length < 8) {
+        errEl.textContent = '密码至少需要 8 位';
+        return;
+      }
+      if (pwd !== confirm) {
+        errEl.textContent = '两次密码不一致';
+        return;
+      }
+      const useMaster = document.querySelector('input[name="key-mode"]:checked').value === 'master';
+      const result = await authService.setup(pwd, useMaster);
+      if (result.success) {
+        window.location.href = '/';
+      } else {
+        errEl.textContent = result.error || '设置失败';
+      }
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>密码管理器</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div id="app" class="hidden">
+    <header>
+      <h1>密码管理器</h1>
+      <div class="header-actions">
+        <span id="user-status">已登录</span>
+        <button id="logout-btn">退出</button>
+      </div>
+    </header>
+    <nav class="toolbar">
+      <button id="add-btn">添加密码</button>
+      <button id="export-btn">导出</button>
+      <button id="import-btn">导入</button>
+      <button id="settings-btn">设置</button>
+    </nav>
+    <main>
+      <div id="password-list" class="password-list"></div>
+    </main>
+    <footer class="status-bar">
+      <span id="status-count">共 0 条</span>
+      <span id="status-login">已登录</span>
+      <span id="status-updated">最后更新：--</span>
+    </footer>
+  </div>
+  <div id="login-redirect" class="login-container">
+    <p style="color:white;">正在验证登录状态...</p>
+  </div>
+  <div id="modal" class="modal">
+    <div class="modal-content">
+      <span class="close-btn">&times;</span>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+  <template id="password-item-template">
+    <div class="password-item">
+      <div class="item-info">
+        <h3 class="username"></h3>
+        <p class="remark"></p>
+        <span class="password-display">********</span>
+        <small class="created-at"></small>
+      </div>
+      <div class="item-actions">
+        <button class="view-password-btn">查看</button>
+        <button class="edit-btn">编辑</button>
+        <button class="delete-btn">删除</button>
+      </div>
+    </div>
+  </template>
+  <script src="/js/auth.js"></script>
+  <script src="/js/main.js"></script>
+</body>
+</html>

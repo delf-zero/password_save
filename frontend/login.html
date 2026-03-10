@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>密码管理器 - 登录</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="login-container">
+    <div class="login-box">
+      <h2>密码管理器</h2>
+      <p id="first-time-hint" class="hidden" style="margin-bottom:12px;color:#666;">首次使用，请设置主密码</p>
+      <div class="form-group">
+        <label for="password">主密码</label>
+        <div class="password-input-wrap">
+          <input type="password" id="password" placeholder="请输入主密码" autocomplete="current-password">
+          <button type="button" id="toggle-password" class="password-toggle-btn" title="显示/隐藏密码">显示</button>
+        </div>
+      </div>
+      <div id="login-status" class="login-status"></div>
+      <div class="error-message" id="error-message"></div>
+      <button id="login-btn" class="primary-btn">登录</button>
+      <button id="logout-cancel-btn" class="secondary-btn" style="width:100%;">退出</button>
+      <div class="loading hidden" id="loading">正在验证...</div>
+    </div>
+  </div>
+  <script src="/js/auth.js"></script>
+  <script>
+    (function() {
+    var API_BASE = window.location.origin + '/api';
+
+    function bindLoginClick() {
+      document.getElementById('login-btn').onclick = async function() {
+        const password = document.getElementById('password').value;
+        const errEl = document.getElementById('error-message');
+        const statusEl = document.getElementById('login-status');
+        const loadingEl = document.getElementById('loading');
+        errEl.textContent = '';
+        statusEl.textContent = '';
+        loadingEl.classList.remove('hidden');
+        try {
+          const result = await authService.login(password);
+          loadingEl.classList.add('hidden');
+          if (result.success) {
+            window.location.href = '/';
+            return;
+          }
+          if (result.is_first_setup) {
+            errEl.textContent = result.error || '请先完成首次设置';
+            setTimeout(function() { window.location.href = '/setup.html'; }, 1500);
+            return;
+          }
+          errEl.textContent = result.error || '登录失败';
+          if (result.remaining_attempts !== undefined)
+            statusEl.textContent = '剩余尝试次数：' + result.remaining_attempts;
+          if (result.locked_seconds_remaining > 0)
+            statusEl.textContent = '账户已锁定，' + result.locked_seconds_remaining + ' 秒后可重试';
+        } catch (e) {
+          loadingEl.classList.add('hidden');
+          errEl.textContent = '登录请求失败：' + (e.message || '请检查网络或控制台');
+          console.error(e);
+        }
+      };
+    }
+
+    (async function() {
+      document.getElementById('logout-cancel-btn').onclick = function() { window.location.href = '/'; };
+      document.getElementById('toggle-password').onclick = function() {
+        const el = document.getElementById('password');
+        el.type = el.type === 'password' ? 'text' : 'password';
+        this.textContent = el.type === 'password' ? '显示' : '隐藏';
+      };
+      bindLoginClick();
+
+      try {
+        const r = await fetch(API_BASE + '/auth/check-setup', { credentials: 'include' });
+        const d = await r.json();
+        if (d && d.is_first_setup) {
+          document.getElementById('first-time-hint').classList.remove('hidden');
+          document.getElementById('login-btn').textContent = '前往设置';
+          document.getElementById('login-btn').onclick = function() { window.location.href = '/setup.html'; };
+        }
+      } catch (e) {
+        document.getElementById('error-message').textContent = '无法连接服务器，请确认后端已启动。';
+        console.error(e);
+      }
+    })();
+    })();
+  </script>
+</body>
+</html>
